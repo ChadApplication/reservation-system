@@ -3,7 +3,17 @@
  * events; it never reads other events. All failures become warnings, never exceptions.
  */
 
-var RS_EVENT_TITLE = { en: 'Booking: ', ko: '예약: ', zh: '预约：' };
+/**
+ * Event title in the owner's language, whatever language the requester used:
+ * "[예약] name · purpose", purpose cut to 40 characters.
+ */
+var RS_EVENT_PURPOSE_MAX = 40;
+
+function rs_eventTitle_(r) {
+  var purpose = String(r.purpose || '').replace(/\s+/g, ' ').trim();
+  if (purpose.length > RS_EVENT_PURPOSE_MAX) purpose = purpose.slice(0, RS_EVENT_PURPOSE_MAX) + '…';
+  return '[예약] ' + r.name + (purpose ? ' · ' + purpose : '');
+}
 
 /** Returns { eventId, warning? }. */
 function rs_calendarCreate_(ctx, r) {
@@ -12,7 +22,7 @@ function rs_calendarCreate_(ctx, r) {
   try {
     var cal = CalendarApp.getCalendarById(cfg.calendarId);
     if (!cal) return { eventId: '', warning: 'calendar not found or no access: ' + cfg.calendarId };
-    var title = (RS_EVENT_TITLE[r.lang] || RS_EVENT_TITLE.en) + r.name;
+    var title = rs_eventTitle_(r);
     var opts = {
       description: r.purpose + '\n\n(' + r.id + ')',
       guests: r.email,

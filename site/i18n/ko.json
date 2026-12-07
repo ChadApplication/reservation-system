@@ -10,6 +10,7 @@
   "cal.prev": "이전 달",
   "cal.next": "다음 달",
   "cal.loading": "예약 현황을 불러오는 중…",
+  "cal.loadingHint": "처음 불러올 때는 몇 초 걸릴 수 있습니다.",
   "cal.loaded": "{month}: 신청 가능한 날 {count}일",
   "cal.instructions.day": "신청 가능한 날짜를 고르세요.",
   "cal.instructions.time": "날짜를 고르면 신청 가능한 시간이 나옵니다.",

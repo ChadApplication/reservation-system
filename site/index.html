@@ -6,6 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'none'; object-src 'none'">
   <title>Book a meeting</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="config.js"></script>
   <script type="module" src="js/app.js"></script>
@@ -61,6 +62,7 @@
         <div class="calendar-loading" id="calendar-loading" hidden>
           <span class="spinner" aria-hidden="true"></span>
           <span data-i18n="cal.loading">Loading availability…</span>
+          <span class="calendar-loading-hint" data-i18n="cal.loadingHint">The first load can take a few seconds.</span>
         </div>
       </div>
 

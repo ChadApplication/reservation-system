@@ -87,7 +87,7 @@ test('actions: confirm creates an all-day calendar event inviting the requester 
   assert.equal(ev.endMs, Date.parse('2026-12-09T00:00:00+09:00'));
   assert.equal(ev.options.guests, 'alice@example.com');
   assert.equal(ev.options.sendInvites, true);
-  assert.equal(ev.title, 'Booking: Alice Kim');
+  assert.equal(ev.title, '[예약] Alice Kim · Thesis meeting');
   assert.ok(ev.options.description.includes(id));
 });
 
@@ -98,7 +98,7 @@ test('actions: confirm in time mode creates a timed event and mails in the reque
   const [ev] = env.events();
   assert.equal(ev.allDay, false);
   assert.equal(ev.startMs, Date.parse('2026-12-08T10:00:00+09:00'));
-  assert.equal(ev.title, '预约：Alice Kim');
+  assert.equal(ev.title, '[예약] Alice Kim · Thesis meeting');
   assert.match(env.mail.sent[0].body, /10:00–11:00 \(Asia\/Seoul\)/);
   const zhConfirmed = Defaults.TEMPLATES.find((x) => x.kind === 'confirmed' && x.lang === 'zh');
   assert.equal(env.mail.sent[0].subject, zhConfirmed.subject.replace('{date}', '2026-12-08 (周二)'));
@@ -285,4 +285,18 @@ test('actions: public project falls back to its own deployment URL when webapp_u
   const id = env.seedReservation({});
   env.pub.performAction(id, 'confirm', env.token(id, 'confirm'));
   assert.ok(env.mail.sent[0].body.includes(`${PUBLIC_URL}?action=cancel&id=${id}&t=${env.token(id, 'cancel')}`));
+});
+
+test('actions: calendar title is in the owner language whatever the requester language (F3)', () => {
+  const env = createEnv({ settings: { slot_mode: 'time' } });
+  const id = env.seedReservation({ '시작': '2026-12-08T10:00:00+09:00', '끝': '2026-12-08T11:00:00+09:00', '종일': false, '언어': 'zh', '이름': '王芳', '목적': '论文讨论' });
+  env.admin().adminAction(id, 'confirm');
+  assert.equal(env.events()[0].title, '[예약] 王芳 · 论文讨论');
+});
+
+test('actions: a long purpose is shortened in the calendar title (F3)', () => {
+  const env = createEnv();
+  const id = env.seedReservation({ '목적': 'x'.repeat(80) });
+  env.admin().adminAction(id, 'confirm');
+  assert.equal(env.events()[0].title, '[예약] Alice Kim · ' + 'x'.repeat(40) + '…');
 });

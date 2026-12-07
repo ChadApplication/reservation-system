@@ -40,6 +40,7 @@ import {
   writeStoredLang,
 } from './lib/i18n.js';
 import { createMockApi } from './lib/mock-api.js';
+import { pickDates, prefetchRange, rangeCovers } from './lib/prefetch.js';
 import { LIMITS, buildExtra, enabledExtraFields, validateRequest } from './lib/validation.js';
 
 // ---------------------------------------------------------------- setup
@@ -96,6 +97,8 @@ const state = {
   lang: 'en',
   t: createTranslator(),
   config: null,
+  configPromise: null, // F1: config request started at page load
+  prefetch: null, // F1: { range, promise } availability request started at page load
   tz: DEFAULT_TZ,
   mode: 'day',
   fields: [],
@@ -502,7 +505,9 @@ function renderFieldErrors() {
 async function loadConfig() {
   hideLoadError();
   els.calendarLoading.hidden = false;
-  const res = await api.getConfig();
+  const pending = state.configPromise;
+  state.configPromise = null;
+  const res = await (pending ?? api.getConfig());
   els.calendarLoading.hidden = true;
   if (!res.ok) {
     showLoadError(() => loadConfig());
@@ -537,13 +542,20 @@ async function loadMonth({ force = false } = {}) {
     renderCalendar();
     return;
   }
+  if (force) state.prefetch = null;
   const seq = ++state.requestSeq;
   state.loadingMonth = mk;
   hideLoadError();
   renderCalendar();
   announce(t('cal.loading'));
 
-  const res = await api.getAvailability(range.from, range.to);
+  let res = null;
+  const early = state.prefetch;
+  if (early && rangeCovers(early.range, range)) {
+    res = await early.promise;
+    if (!res.ok && state.prefetch === early) state.prefetch = null;
+  }
+  if (!res || !res.ok) res = await api.getAvailability(range.from, range.to);
   if (seq !== state.requestSeq) return; // a newer month request superseded this one
   state.loadingMonth = null;
   if (!res.ok) {
@@ -551,7 +563,7 @@ async function loadMonth({ force = false } = {}) {
     showLoadError(() => loadMonth({ force: true }));
     return;
   }
-  const data = groupSlotsByDate(res.slots, state.tz);
+  const data = pickDates(groupSlotsByDate(res.slots, state.tz), range.from, range.to);
   state.months.set(mk, data);
   renderCalendar();
   renderTimes();
@@ -691,6 +703,7 @@ function markSlotPending(slot) {
 function invalidateMonthOf(slot) {
   const p = parseDateKey(slotDateKey(slot, state.tz));
   state.months.delete(monthKeyOf(p.year, p.month));
+  state.prefetch = null;
 }
 
 async function onSubmit(ev) {
@@ -783,6 +796,10 @@ function bindEvents() {
 // ---------------------------------------------------------------- start
 
 async function init() {
+  // F1: start both data requests at once, before language files and config.
+  state.configPromise = api.getConfig();
+  const early = prefetchRange();
+  state.prefetch = { range: early, promise: api.getAvailability(early.from, early.to) };
   for (const key of ['name', 'email', 'purpose']) {
     const input = els.form.elements.namedItem(key);
     if (input) input.maxLength = LIMITS[key];
