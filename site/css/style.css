@@ -64,7 +64,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 760px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -97,7 +97,7 @@ body {
 }
 
 .header-inner {
-  max-width: 760px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 1.25rem 1rem 1rem;
   display: flex;
@@ -598,7 +598,7 @@ main {
   margin: 0.75rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 0.5rem;
 }
 
@@ -620,11 +620,13 @@ main {
 .slot-time {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .slot-status {
   margin-left: auto;
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .slot-mark {
