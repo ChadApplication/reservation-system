@@ -1,9 +1,12 @@
 # Changelog
 
-버전별 변화만 적는다 (날짜별 작업은 `docs/_프로젝트/세션작업지시/작업로그/`, 결정 이유는 의사결정기록).
+## v0.1.0 — 2026-12-07
 
-## [Unreleased]
+First build.
 
-## [0.1.0] - 2026-12-07
-
-- 프로젝트 생성
+### Added
+- Booking page (`site/`): month calendar, day or time slots, request form with three required fields and optional fields switched on in settings, English/Korean/Chinese, demo mode when no API URL is set, GitHub Pages workflow
+- Public Apps Script project (`gas/public/`): availability and config API, request handling with honeypot, per-email daily limit, script lock and re-check before writing; signed confirm/reject/cancel links that open a confirmation page; one-time `setup()` for the sheet tabs, defaults, mail texts, secret and edit trigger
+- Admin Apps Script project (`gas/admin/`): pending and confirmed lists with confirm/reject/cancel, blocks, settings with validation
+- Shared logic (`gas/core/`, `gas/shared/`): slots, time zones, overlap, state transitions, signed tokens, mail templates, calendar events with guest invitation
+- Build script `scripts/build-gas.mjs` and 139 tests (`npm test`)
