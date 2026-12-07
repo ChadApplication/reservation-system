@@ -1,0 +1,28 @@
+# 앱이 만든 .gitignore (pm-master) — 옛 자료 폴더는 커밋하지 않음
+_기존작업자료_*/
+.DS_Store
+._*
+
+# 비밀 · 생성물
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+dist/
+build/
+*.log
+.run_ports
+backend/data/
+
+# 공개 저장소에는 코드만 (D-013 Q1): 프로젝트 문서 · Claude 지시는 로컬에만
+docs/
+CLAUDE.md
+.env.example
+
+# clasp: 스크립트 ID · 로그인 정보는 각자 환경에 (예시 파일만 커밋)
+.clasp.json
+.clasprc.json
