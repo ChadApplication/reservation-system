@@ -35,7 +35,7 @@ npm test              # all tests (Apps Script logic with in-memory fakes + site
 npm run build:gas     # build/public and build/admin for clasp
 ```
 
-To push, copy `gas/public/.clasp.json.example` and `gas/admin/.clasp.json.example` to `.clasp.json` in the same folders, fill in the script IDs, then run `clasp push -f` in each folder. `.clasp.json` files are git-ignored.
+To push, copy `.clasp-public.json.example` and `.clasp-admin.json.example` (repository root) to `.clasp-public.json` and `.clasp-admin.json`, fill in the script IDs, then run `npm run push:public` or `npm run push:admin` (build + `clasp -P <file> push -f`). The config files sit at the root because clasp 3 refuses a `rootDir` outside the folder that holds the config. They are git-ignored.
 
 The booking page deploys to GitHub Pages from `site/` on every push to `main` (`.github/workflows/pages.yml`).
 

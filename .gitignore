@@ -25,4 +25,6 @@ CLAUDE.md
 
 # clasp: 스크립트 ID · 로그인 정보는 각자 환경에 (예시 파일만 커밋)
 .clasp.json
+.clasp-public.json
+.clasp-admin.json
 .clasprc.json

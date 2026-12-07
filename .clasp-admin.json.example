@@ -1,4 +1,4 @@
 {
   "scriptId": "<ADMIN_SCRIPT_ID — the standalone admin Apps Script project>",
-  "rootDir": "../../build/admin"
+  "rootDir": "build/admin"
 }

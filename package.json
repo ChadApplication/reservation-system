@@ -3,6 +3,8 @@
   "scripts": {
     "test": "node --test tests/",
     "test:gas": "node --test tests/gas/",
-    "build:gas": "node scripts/build-gas.mjs"
+    "build:gas": "node scripts/build-gas.mjs",
+    "push:public": "node scripts/build-gas.mjs && clasp -P .clasp-public.json push -f",
+    "push:admin": "node scripts/build-gas.mjs && clasp -P .clasp-admin.json push -f"
   }
 }
