@@ -24,6 +24,8 @@
     .hint { color: #666; font-size: .9em; }
     .settings td input { width: 100%; box-sizing: border-box; }
     .empty { color: #888; padding: 12px 0; }
+    .notice { background: #fff6e0; border: 1px solid #e6c56a; padding: 8px 10px; border-radius: 6px; }
+    .settings td select { width: 100%; box-sizing: border-box; padding: 4px; }
   </style>
 </head>
 <body>
@@ -31,6 +33,7 @@
     <h1>예약 관리</h1>
     <button class="tab active" data-tab="pending">대기</button>
     <button class="tab" data-tab="confirmed">확정</button>
+    <button class="tab" data-tab="openings">열음</button>
     <button class="tab" data-tab="blocks">막음</button>
     <button class="tab" data-tab="settings">설정</button>
   </header>
@@ -42,7 +45,7 @@
   <script>
     // All values from the server are inserted with textContent (never innerHTML).
     var current = 'pending';
-    var data = { reservations: null, blocks: null, settings: null };
+    var data = { reservations: null, blocks: null, openings: null, settings: null };
 
     function el(tag, attrs, text) {
       var e = document.createElement(tag);
@@ -81,6 +84,8 @@
         call('adminListReservations', [], function (res) { data.reservations = res; render(); });
       } else if (current === 'blocks') {
         call('adminListBlocks', [], function (res) { data.blocks = res; render(); });
+      } else if (current === 'openings') {
+        call('adminListOpenings', [], function (res) { data.openings = res; render(); });
       } else {
         call('adminGetSettings', [], function (res) { data.settings = res; render(); });
       }
@@ -91,7 +96,8 @@
       view.textContent = '';
       if (current === 'pending') view.appendChild(reservationTable(data.reservations.pending, ['confirm', 'reject']));
       else if (current === 'confirmed') view.appendChild(reservationTable(data.reservations.confirmed, ['cancel']));
-      else if (current === 'blocks') renderBlocks(view);
+      else if (current === 'blocks') renderPeriods(view, PERIODS.blocks, data.blocks, '');
+      else if (current === 'openings') renderPeriods(view, PERIODS.openings, data.openings.list, data.openings.mode);
       else renderSettings(view);
     }
 
@@ -133,32 +139,49 @@
       return table;
     }
 
-    function renderBlocks(view) {
+    // 막음 and 열음 share one screen (D-017).
+    var PERIODS = {
+      blocks: {
+        label: '막음', add: 'adminAddBlock', del: 'adminDeleteBlock',
+        store: function (res) { data.blocks = res.blocks; },
+        hint: '날짜만 쓰면 하루 전체, 끝 날짜도 포함합니다. 시각은 설정의 시간대 기준입니다.'
+      },
+      openings: {
+        label: '열음', add: 'adminAddOpening', del: 'adminDeleteOpening',
+        store: function (res) { data.openings = res.openings; },
+        hint: '예약 방식이 열음(open)일 때, 여기 적은 기간 안에 다 들어가는 칸만 신청할 수 있습니다. 운영 요일 · 시간, 신청 기간, 막음은 그대로 적용됩니다. 날짜만 쓰면 하루 전체이고, 하루 단위 예약에서는 날짜만 적습니다.'
+      }
+    };
+
+    function renderPeriods(view, kind, list, mode) {
+      if (kind === PERIODS.openings && mode !== 'open') {
+        view.appendChild(el('p', { class: 'notice' }, '지금은 막음 방식(block)이라 열음은 쓰이지 않습니다. 쓰려면 [설정]에서 예약 방식을 열음(open)으로 바꾸세요.'));
+      }
       var form = el('form', { class: 'row' });
       var start = el('input', { type: 'text', placeholder: '시작 2026-12-24 또는 2026-12-24 10:00' });
       var end = el('input', { type: 'text', placeholder: '끝 (비우면 그날 하루)' });
       var memo = el('input', { type: 'text', placeholder: '메모' });
-      var add = el('button', { class: 'act confirm', type: 'submit' }, '막음 추가');
+      var add = el('button', { class: 'act confirm', type: 'submit' }, kind.label + ' 추가');
       [start, end, memo, add].forEach(function (x) { form.appendChild(x); });
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         add.disabled = true;
-        call('adminAddBlock', [start.value, end.value, memo.value], function (res) {
+        call(kind.add, [start.value, end.value, memo.value], function (res) {
           add.disabled = false;
           if (!res.ok) { showMsg(res.message, true); return; }
-          showMsg('막음을 추가했습니다.', false);
-          data.blocks = res.blocks;
+          showMsg(kind.label + '을 추가했습니다.', false);
+          kind.store(res);
           render();
         });
       });
       view.appendChild(form);
-      view.appendChild(el('p', { class: 'hint' }, '날짜만 쓰면 하루 전체, 끝 날짜도 포함합니다. 시각은 설정의 시간대 기준입니다.'));
-      if (!data.blocks.length) { view.appendChild(el('p', { class: 'empty' }, '막음이 없습니다.')); return; }
+      view.appendChild(el('p', { class: 'hint' }, kind.hint));
+      if (!list.length) { view.appendChild(el('p', { class: 'empty' }, kind.label + '이 없습니다.')); return; }
       var table = el('table');
       var head = el('tr');
       ['시작', '끝', '메모', ''].forEach(function (h) { head.appendChild(el('th', {}, h)); });
       table.appendChild(head);
-      data.blocks.forEach(function (b) {
+      list.forEach(function (b) {
         var tr = el('tr');
         tr.appendChild(el('td', {}, b.start + (b.valid ? '' : ' (형식 오류 — 무시됨)')));
         tr.appendChild(el('td', {}, b.end));
@@ -166,12 +189,12 @@
         var cell = el('td');
         var del = el('button', { class: 'act del', type: 'button' }, '삭제');
         del.addEventListener('click', function () {
-          if (!confirm('이 막음을 삭제할까요?')) return;
+          if (!confirm('이 ' + kind.label + '을 삭제할까요?')) return;
           del.disabled = true;
-          call('adminDeleteBlock', [b.rowIndex, b.start, b.end], function (res) {
+          call(kind.del, [b.rowIndex, b.start, b.end], function (res) {
             if (!res.ok) { showMsg(res.message, true); load(); return; }
             showMsg('삭제했습니다.', false);
-            data.blocks = res.blocks;
+            kind.store(res);
             render();
           });
         });
@@ -182,6 +205,10 @@
       view.appendChild(table);
     }
 
+    var CHOICES = {
+      booking_mode: [['block', '막음 방식 (block) — 모두 열고 막음만 뺌'], ['open', '열음 방식 (open) — 열음에 적은 것만']]
+    };
+
     function renderSettings(view) {
       var table = el('table', { class: 'settings' });
       var inputs = {};
@@ -189,7 +216,16 @@
         var tr = el('tr');
         tr.appendChild(el('th', {}, s.key));
         var td = el('td');
-        var input = el('input', { type: 'text' });
+        var input;
+        if (CHOICES[s.key]) {
+          input = el('select');
+          CHOICES[s.key].forEach(function (c) {
+            var o = el('option', { value: c[0] }, c[1]);
+            input.appendChild(o);
+          });
+        } else {
+          input = el('input', { type: 'text' });
+        }
         input.value = s.value;
         inputs[s.key] = { input: input, original: s.value };
         td.appendChild(input);

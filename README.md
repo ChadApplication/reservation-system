@@ -15,7 +15,7 @@ A small booking system for one owner. Visitors see open dates or times on a stat
 | Admin page (pending, confirmed, blocks, settings) | `gas/admin/` | Separate Apps Script project, web app for the owner only |
 | Shared logic (slots, time zones, overlap, state, signed links, templates) | `gas/core/`, `gas/shared/` | Copied into both projects by the build script |
 
-Data lives in one Google Sheet with five tabs (reservations, blocks, settings, mail texts, log). The owner can confirm, decline or cancel from the mail link, the admin page, or the sheet itself; all three go through the same code path.
+Data lives in one Google Sheet with six tabs (reservations, blocks, openings, settings, mail texts, log). The setting `booking_mode` chooses between `block` (everything in the schedule is open except blocks) and `open` (only slots inside an opening can be booked). The owner can confirm, decline or cancel from the mail link, the admin page, or the sheet itself; all three go through the same code path.
 
 ## API
 

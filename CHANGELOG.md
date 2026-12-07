@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 — 2026-12-07
+
+### Added
+- Booking mode setting `booking_mode`: `block` (default, unchanged: everything in the schedule is open except blocks) or `open` (only slots that lie fully inside an opening can be booked; schedule, booking window, lead time and blocks still apply)
+- 열음 (openings) sheet tab and admin tab with add and delete, same layout as 막음; the admin page creates the tab on first use for sheets set up before v0.2.0
+- Admin settings: a select box for the booking mode
+
 ## v0.1.1 — 2026-12-07
 
 ### Changed

@@ -6,6 +6,7 @@ var RS_Defaults = (function () {
   var TABS = {
     RESERVATIONS: '예약',
     BLOCKS: '막음',
+    OPENINGS: '열음',
     SETTINGS: '설정',
     TEMPLATES: '메일문구',
     LOG: '처리기록'
@@ -50,6 +51,12 @@ var RS_Defaults = (function () {
       { key: 'end', label: '끝', text: true },
       { key: 'memo', label: '메모' }
     ],
+    // Same layout as BLOCKS; used only when booking_mode = open (D-017).
+    OPENINGS: [
+      { key: 'start', label: '시작', text: true },
+      { key: 'end', label: '끝', text: true },
+      { key: 'memo', label: '메모' }
+    ],
     SETTINGS: [
       { key: 'key', label: 'key', text: true },
       { key: 'value', label: 'value', text: true },
@@ -77,6 +84,7 @@ var RS_Defaults = (function () {
 
   var SETTINGS = [
     { key: 'timezone', value: 'Asia/Seoul', description: '시간대 (IANA 이름, 예: Asia/Seoul · Asia/Shanghai)' },
+    { key: 'booking_mode', value: 'block', description: '예약 방식: block (모두 열고 막음만 뺌) 또는 open (열음에 적은 날짜·시간만 신청 가능)' },
     { key: 'slot_mode', value: 'day', description: '예약 단위: day (하루 단위) 또는 time (시간 단위)' },
     { key: 'open_days', value: 'MON,TUE,WED,THU,FRI', description: '운영 요일 (MON,TUE,WED,THU,FRI,SAT,SUN 중 쉼표로)' },
     { key: 'open_hours', value: '10:00-17:00', description: '운영 시간 HH:MM-HH:MM (시간 단위일 때 사용)' },

@@ -39,6 +39,7 @@ var RS_Settings = (function () {
 
   var RULES = {
     timezone: function (v) { return Tz().isValidTimeZone(String(v).trim()) ? null : 'unknown IANA time zone name'; },
+    booking_mode: function (v) { return v === 'block' || v === 'open' ? null : 'must be block or open'; },
     slot_mode: function (v) { return v === 'day' || v === 'time' ? null : 'must be day or time'; },
     open_days: function (v) { return parseDays(v) ? null : 'use MON,TUE,WED,THU,FRI,SAT,SUN separated by commas'; },
     open_hours: function (v) { return parseHours(v) ? null : 'use HH:MM-HH:MM with start before end'; },
@@ -102,6 +103,7 @@ var RS_Settings = (function () {
     return {
       tz: values.timezone,
       mode: values.slot_mode,
+      bookingMode: values.booking_mode,
       openDays: parseDays(values.open_days),
       openStartMin: hours.startMin,
       openEndMin: hours.endMin,
