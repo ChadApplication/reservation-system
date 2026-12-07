@@ -137,10 +137,28 @@ function rs_findReservation_(ctx, id) {
  * means "same day". Rows that cannot be parsed are returned with valid:false (ignored).
  * A missing 열음 tab (sheet set up before v0.2.0) reads as no rows.
  */
+/**
+ * Period cell as text. Sheets turns a typed "2026-12-10" into a Date value (F7); such a
+ * value is read back as the wall clock of the spreadsheet's time zone, and midnight means
+ * a whole day ("YYYY-MM-DD"), otherwise "YYYY-MM-DD HH:mm".
+ */
+function rs_periodText_(ctx, value, fallbackTz) {
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    if (isNaN(value.getTime())) return '';
+    var tz = (ctx.ss.getSpreadsheetTimeZone && ctx.ss.getSpreadsheetTimeZone()) || fallbackTz;
+    var p = RS_Tz.parts(value.getTime(), tz);
+    var day = p.year + '-' + RS_Tz.pad(p.month) + '-' + RS_Tz.pad(p.day);
+    return p.hour === 0 && p.minute === 0 ? day : day + ' ' + RS_Tz.pad(p.hour) + ':' + RS_Tz.pad(p.minute);
+  }
+  return value === null || value === undefined ? '' : String(value).trim();
+}
+
 function rs_periods_(ctx, tabKey) {
   var cfg = rs_config_(ctx);
   if (tabKey === 'OPENINGS' && !ctx.ss.getSheetByName(RS_Defaults.TABS.OPENINGS)) return [];
-  return rs_readTable_(ctx, tabKey).rows.map(function (r) {
+  return rs_readTable_(ctx, tabKey).rows.map(function (raw) {
+    var r = { rowIndex: raw.rowIndex, memo: raw.memo,
+      start: rs_periodText_(ctx, raw.start, cfg.tz), end: rs_periodText_(ctx, raw.end, cfg.tz) };
     var s = RS_Tz.parseFlexible(r.start, cfg.tz);
     var e = RS_Tz.parseFlexible(r.end, cfg.tz);
     var startMs = s ? s.instant : null;
