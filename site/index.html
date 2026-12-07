@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <title>Book a meeting</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#calendar-view" data-i18n="page.skip">Skip to calendar</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="page-title" data-i18n="page.title">Book a meeting</h1>
+        <p class="subtitle" data-i18n="page.subtitle"></p>
+      </div>
+      <div class="header-tools">
+        <span id="demo-badge" class="badge" hidden data-i18n="demo.badge">Demo data</span>
+        <label class="lang-label" for="lang-select" data-i18n="lang.label">Language</label>
+        <select id="lang-select" class="lang-select"></select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <p id="demo-note" class="demo-note" hidden data-i18n="demo.note"></p>
+    <p id="tz-note" class="tz-note"></p>
+
+    <!-- Polite announcements (loading finished, month changed). -->
+    <div id="live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="load-error" id="load-error-box">
+      <p id="load-error" class="notice notice--error" role="alert"></p>
+      <button type="button" id="retry-button" class="button button--secondary" hidden data-i18n="load.retry">Try again</button>
+    </div>
+
+    <section id="calendar-view" class="panel" aria-labelledby="month-label" tabindex="-1">
+      <p id="cal-notice" class="notice notice--warn" role="alert"></p>
+
+      <div class="month-nav">
+        <button type="button" id="prev-month" class="icon-button" data-i18n-label="cal.prev">
+          <span aria-hidden="true">&#8249;</span>
+        </button>
+        <h2 id="month-label" class="month-label"></h2>
+        <button type="button" id="next-month" class="icon-button" data-i18n-label="cal.next">
+          <span aria-hidden="true">&#8250;</span>
+        </button>
+      </div>
+      <p id="cal-instructions" class="hint"></p>
+
+      <div class="calendar-wrap" id="calendar-wrap" aria-busy="false">
+        <table class="calendar" id="calendar" aria-labelledby="month-label" aria-describedby="cal-instructions">
+          <thead><tr id="weekday-row"></tr></thead>
+          <tbody id="calendar-body"></tbody>
+        </table>
+        <div class="calendar-loading" id="calendar-loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span data-i18n="cal.loading">Loading availability…</span>
+        </div>
+      </div>
+
+      <h3 class="legend-title" data-i18n="legend.title"></h3>
+      <ul class="legend" id="legend">
+        <li><span class="swatch swatch--free" aria-hidden="true"></span><span data-i18n="status.free"></span></li>
+        <li><span class="swatch swatch--pending" aria-hidden="true"></span><span data-i18n="status.pending"></span></li>
+        <li><span class="swatch swatch--booked" aria-hidden="true"></span><span data-i18n="status.booked"></span></li>
+        <li><span class="swatch swatch--unavailable" aria-hidden="true"></span><span data-i18n="status.unavailable"></span></li>
+      </ul>
+
+      <section id="times-view" class="times" aria-labelledby="times-title" hidden>
+        <div class="times-head">
+          <h3 id="times-title" tabindex="-1"></h3>
+          <button type="button" id="times-close" class="button button--ghost" data-i18n="times.close">Close times</button>
+        </div>
+        <p id="times-empty" class="hint" hidden data-i18n="times.none"></p>
+        <ul id="times-list" class="times-list"></ul>
+      </section>
+    </section>
+
+    <section id="form-view" class="panel" aria-labelledby="form-title" hidden>
+      <h2 id="form-title" tabindex="-1" data-i18n="form.title">Request this time</h2>
+      <p id="form-selected" class="selected-slot"></p>
+      <p class="hint" data-i18n="form.intro"></p>
+
+      <p id="form-message" class="notice notice--error" role="alert"></p>
+
+      <form id="request-form" novalidate>
+        <div class="field" data-field="name">
+          <label for="f-name"><span data-i18n="form.name">Name</span> <span class="req" data-i18n="form.required">required</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-required="true">
+          <p class="field-error" id="f-name-error" hidden></p>
+        </div>
+
+        <div class="field" data-field="email">
+          <label for="f-email"><span data-i18n="form.email">Email</span> <span class="req" data-i18n="form.required">required</span></label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="f-email-hint">
+          <p class="field-hint" id="f-email-hint" data-i18n="form.emailHint"></p>
+          <p class="field-error" id="f-email-error" hidden></p>
+        </div>
+
+        <div class="field" data-field="purpose">
+          <label for="f-purpose"><span data-i18n="form.purpose">Purpose of the meeting</span> <span class="req" data-i18n="form.required">required</span></label>
+          <textarea id="f-purpose" name="purpose" rows="4" required aria-required="true"></textarea>
+          <p class="field-error" id="f-purpose-error" hidden></p>
+        </div>
+
+        <div id="extra-fields"></div>
+
+        <!-- Honeypot: hidden from people and assistive tech; bots tend to fill it. -->
+        <div class="hp" aria-hidden="true">
+          <label for="f-website" data-i18n="form.honeypot">Leave this field empty</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="button button--primary" data-i18n="form.submit">Send request</button>
+          <button type="button" id="back-button" class="button button--secondary" data-i18n="form.back">Choose another time</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="success-view" class="panel success" aria-labelledby="success-title" hidden>
+      <div class="success-icon" aria-hidden="true">&#10003;</div>
+      <h2 id="success-title" tabindex="-1" data-i18n="result.title">Request received</h2>
+      <p id="success-when" class="selected-slot"></p>
+      <p id="success-body"></p>
+      <button type="button" id="again-button" class="button button--primary" data-i18n="result.again">Make another request</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="container" data-i18n="footer.privacy"></p>
+  </footer>
+
+  <noscript><p class="container">This page needs JavaScript to show the booking calendar.</p></noscript>
+</body>
+</html>
