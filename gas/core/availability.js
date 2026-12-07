@@ -22,8 +22,9 @@ var RS_Availability = (function () {
   }
 
   /**
-   * busy = { blocked:[{startMs,endMs}], booked:[...], pending:[...] }
+   * busy = { blocked:[{startMs,endMs}], booked:[...], pending:[...], open:[...] }
    * Status priority: closed > blocked > booked > pending > free.
+   * booking_mode open (D-017): a slot not fully inside busy.open is closed.
    */
   function compute(cfg, from, to, nowMs, busy) {
     var ov = Overlap();
@@ -31,6 +32,7 @@ var RS_Availability = (function () {
     return Slots().generate(cfg, from, to, nowMs).map(function (s) {
       var status = 'free';
       if (s.closed) status = 'closed';
+      else if (cfg.bookingMode === 'open' && !ov.coveredBy(s.startMs, s.endMs, busy.open)) status = 'closed';
       else if (ov.findConflict(s.startMs, s.endMs, busy.blocked)) status = 'blocked';
       else if (ov.findConflict(s.startMs, s.endMs, busy.booked)) status = 'booked';
       else if (ov.findConflict(s.startMs, s.endMs, busy.pending)) status = 'pending';

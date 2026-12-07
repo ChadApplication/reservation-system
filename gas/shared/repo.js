@@ -132,13 +132,15 @@ function rs_findReservation_(ctx, id) {
 }
 
 /**
- * Blocks with parsed instants. Date-only values are whole local days; a date-only end is
- * inclusive (2026-12-24 .. 2026-12-26 blocks three days). An empty end means "same day".
- * Rows that cannot be parsed are returned with valid:false (ignored for availability).
+ * Periods (막음 or 열음 rows) with parsed instants. Date-only values are whole local days;
+ * a date-only end is inclusive (2026-12-24 .. 2026-12-26 covers three days). An empty end
+ * means "same day". Rows that cannot be parsed are returned with valid:false (ignored).
+ * A missing 열음 tab (sheet set up before v0.2.0) reads as no rows.
  */
-function rs_blocks_(ctx) {
+function rs_periods_(ctx, tabKey) {
   var cfg = rs_config_(ctx);
-  return rs_readTable_(ctx, 'BLOCKS').rows.map(function (r) {
+  if (tabKey === 'OPENINGS' && !ctx.ss.getSheetByName(RS_Defaults.TABS.OPENINGS)) return [];
+  return rs_readTable_(ctx, tabKey).rows.map(function (r) {
     var s = RS_Tz.parseFlexible(r.start, cfg.tz);
     var e = RS_Tz.parseFlexible(r.end, cfg.tz);
     var startMs = s ? s.instant : null;
@@ -155,11 +157,18 @@ function rs_blocks_(ctx) {
   });
 }
 
+function rs_blocks_(ctx) { return rs_periods_(ctx, 'BLOCKS'); }
+
+function rs_openings_(ctx) { return rs_periods_(ctx, 'OPENINGS'); }
+
 /** Intervals that make slots unavailable, grouped by kind. */
 function rs_busy_(ctx) {
   var S = RS_Defaults.STATUS;
-  var busy = { blocked: [], booked: [], pending: [] };
+  var busy = { blocked: [], booked: [], pending: [], open: [] };
   rs_blocks_(ctx).forEach(function (b) { if (b.valid) busy.blocked.push({ startMs: b.startMs, endMs: b.endMs }); });
+  if (rs_config_(ctx).bookingMode === 'open') {
+    rs_openings_(ctx).forEach(function (o) { if (o.valid) busy.open.push({ startMs: o.startMs, endMs: o.endMs }); });
+  }
   rs_reservations_(ctx).forEach(function (r) {
     if (r.startMs === null || r.endMs === null) return;
     if (r.status === S.CONFIRMED) busy.booked.push({ startMs: r.startMs, endMs: r.endMs });

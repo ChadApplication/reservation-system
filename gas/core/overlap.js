@@ -16,7 +16,24 @@ var RS_Overlap = (function () {
     return null;
   }
 
-  return { overlaps: overlaps, findConflict: findConflict };
+  /**
+   * True when [startMs, endMs) lies inside the union of the periods in `list`
+   * (touching or overlapping periods join). Used for 열음 (open mode).
+   */
+  function coveredBy(startMs, endMs, list) {
+    var sorted = (list || []).slice().sort(function (a, b) { return a.startMs - b.startMs; });
+    var reach = startMs;
+    for (var i = 0; i < sorted.length; i++) {
+      var it = sorted[i];
+      if (it.endMs <= reach) continue;
+      if (it.startMs > reach) break;
+      reach = it.endMs;
+      if (reach >= endMs) return true;
+    }
+    return false;
+  }
+
+  return { overlaps: overlaps, findConflict: findConflict, coveredBy: coveredBy };
 })();
 
 if (typeof module !== 'undefined') module.exports = RS_Overlap;

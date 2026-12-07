@@ -63,7 +63,8 @@ function rs_availability_(p) {
 function rs_checkRequest_(ctx, value, slot) {
   var cfg = rs_config_(ctx);
   var busy = rs_busy_(ctx);
-  if (RS_Overlap.findConflict(slot.startMs, slot.endMs, busy.blocked)) {
+  if (RS_Overlap.findConflict(slot.startMs, slot.endMs, busy.blocked) ||
+      (cfg.bookingMode === 'open' && !RS_Overlap.coveredBy(slot.startMs, slot.endMs, busy.open))) {
     return { ok: false, code: 'closed', message: 'This time is not available.' };
   }
   if (RS_Overlap.findConflict(slot.startMs, slot.endMs, busy.booked) ||
