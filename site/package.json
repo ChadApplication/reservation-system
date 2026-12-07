@@ -1,0 +1,6 @@
+{
+  "name": "reservation-site",
+  "private": true,
+  "type": "module",
+  "description": "Static booking page (no build step). This file only tells Node to treat site/js as ES modules for tests."
+}
