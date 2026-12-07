@@ -5,10 +5,10 @@
 export const LIMITS = Object.freeze({
   name: 100,
   email: 254,
-  purpose: 1000,
+  purpose: 2000,
   phone: 40,
   affiliation: 200,
-  memo: 1000,
+  memo: 500,
 });
 
 /** Optional fields the page knows how to render (config.fields keys). */
