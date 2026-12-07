@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.1 — 2026-12-07
+
+### Fixed
+- 열음 and 막음 dates that Sheets stored as Date values (a typed `2026-12-10`) were ignored as "format error"; they are now read as the wall clock of the spreadsheet's time zone (midnight = whole day), and the admin page writes period dates as text (F7)
+
 ## v0.2.0 — 2026-12-07
 
 ### Added

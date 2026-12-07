@@ -105,3 +105,37 @@ test('setup: seeds booking_mode = block', () => {
   const row = env.sheet('설정').rowsAsObjects().find((r) => r.key === 'booking_mode');
   assert.equal(row.value, 'block');
 });
+
+// F7 (2026-12-07 real sheet): Sheets stored the typed "2026-12-10" as a Date value, which
+// was read as an instant with no end -> "형식 오류 — 무시됨" and nothing opened.
+test('F7: a Date cell at midnight (Sheets auto-converted "YYYY-MM-DD") is a whole day for 열음 and 막음', () => {
+  const env = createEnv();
+  env.setSettings({ booking_mode: 'open' });
+  env.sheet('열음').appendRow([new Date('2026-12-08T00:00:00+09:00'), '', 'typed in the sheet']);
+  env.sheet('막음').appendRow([new Date('2026-12-09T00:00:00+09:00'), new Date('2026-12-09T00:00:00+09:00'), '']);
+  env.sheet('열음').appendRow(['2026-12-09', '', '']);
+  const av = env.get({ action: 'availability', from: '2026-12-08', to: '2026-12-10' });
+  assert.deepEqual(av.slots.map((s) => s.status), ['free', 'blocked', 'closed']);
+  const list = plain(env.admin().adminListOpenings()).list;
+  assert.equal(list[0].start, '2026-12-08');
+  assert.equal(list[0].valid, true);
+  assert.equal(plain(env.admin().adminDeleteOpening(list[0].rowIndex, list[0].start, list[0].end)).ok, true);
+});
+
+test('F7: a Date cell with a time keeps the time (sheet time zone wall clock)', () => {
+  const env = createEnv();
+  env.setSettings({ booking_mode: 'open', slot_mode: 'time' });
+  env.sheet('열음').appendRow([new Date('2026-12-08T14:00:00+09:00'), new Date('2026-12-08T16:00:00+09:00'), '']);
+  const av = env.get({ action: 'availability', from: '2026-12-08', to: '2026-12-08' });
+  assert.deepEqual(av.slots.map((s) => s.status), ['closed', 'closed', 'closed', 'closed', 'free', 'free', 'closed']);
+  assert.equal(plain(env.admin().adminListOpenings()).list[0].start, '2026-12-08 14:00');
+});
+
+test('F7: the admin page writes period dates as text so Sheets cannot turn them into Date values', () => {
+  const env = createEnv();
+  env.admin().adminAddOpening('2026-12-08', '2026-12-09', 'x');
+  env.admin().adminAddBlock('2026-12-10 10:00', '2026-12-10 12:00', '');
+  const raw = (name) => Array.from(env.sheet(name).appended.at(-1), String);
+  assert.deepEqual(raw('열음').slice(0, 2), ["'2026-12-08", "'2026-12-09"]);
+  assert.deepEqual(raw('막음').slice(0, 2), ["'2026-12-10 10:00", "'2026-12-10 12:00"]);
+});

@@ -103,7 +103,9 @@ function rs_addPeriod_(tabKey, start, end, memo) {
       if (endMs <= s.instant) return { ok: false, message: '끝이 시작보다 뒤여야 합니다' };
     }
     if (!ctx.ss.getSheetByName(RS_Defaults.TABS[tabKey])) rs_ensureTab_(ctx.ss, tabKey);
-    rs_appendRow_(ctx, tabKey, { start: String(start).trim(), end: String(end || '').trim(), memo: String(memo || '') }, ['memo']);
+    // A leading apostrophe keeps Sheets from turning the dates into Date values (F7).
+    var asText = function (v) { var t = String(v || '').trim(); return t ? "'" + t : ''; };
+    rs_appendRow_(ctx, tabKey, { start: asText(start), end: asText(end), memo: String(memo || '') }, ['memo']);
     rs_invalidate_(ctx, tabKey);
     rs_log_(ctx, '', kind.log + '-add', RS_Defaults.PATH.ADMIN, 'ok: ' + String(start).trim() + ' ~ ' + String(end || '').trim());
     return { ok: true, list: rs_listPeriods_(ctx, tabKey) };
