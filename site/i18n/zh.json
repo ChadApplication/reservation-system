@@ -10,6 +10,7 @@
   "cal.prev": "上个月",
   "cal.next": "下个月",
   "cal.loading": "正在加载可预约时间…",
+  "cal.loadingHint": "首次加载可能需要几秒钟。",
   "cal.loaded": "{month}：可预约 {count} 天",
   "cal.instructions.day": "请选择一个可预约的日期。",
   "cal.instructions.time": "选择日期后可查看可预约的时间。",

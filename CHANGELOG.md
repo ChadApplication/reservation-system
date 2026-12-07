@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.1 — 2026-12-07
+
+### Changed
+- Booking page loads faster: config and availability are requested together at page load, and the first-load hint says it can take a few seconds
+- Calendar event title is `[예약] name · purpose` in the owner's language for every requester language
+
+### Added
+- Favicon for the booking page
+
 ## v0.1.0 — 2026-12-07
 
 First build.

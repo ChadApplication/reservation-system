@@ -10,6 +10,7 @@
   "cal.prev": "Previous month",
   "cal.next": "Next month",
   "cal.loading": "Loading availability…",
+  "cal.loadingHint": "The first load can take a few seconds.",
   "cal.loaded": "{month}: {count} open dates.",
   "cal.instructions.day": "Choose an open date to request it.",
   "cal.instructions.time": "Choose a date to see its open times.",
