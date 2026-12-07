@@ -1,0 +1,4 @@
+{
+  "scriptId": "<PUBLIC_SCRIPT_ID — the Apps Script project bound to the booking sheet>",
+  "rootDir": "../../build/public"
+}
